@@ -1567,8 +1567,11 @@ neverallow {
 neverallow * ~{ system_file_type vendor_file_type rootfs system_dlkm_file_type }:system module_load;
 
 # Only allow filesystem caps to be set at build time. Runtime changes
-# to filesystem capabilities are not permitted.
-neverallow * self:global_capability_class_set setfcap;
+# to filesystem capabilities are not permitted, but for the Linux
+# containers within their own user namespace (cap_userns): the kernel ties
+# such capabilities to that namespace, so they grant nothing outside it.
+neverallow ~linux_container_domain self:global_capability_class_set setfcap;
+neverallow linux_container_domain self:capability setfcap;
 
 # Enforce AT_SECURE for executing crash_dump.
 neverallow domain crash_dump:process noatsecure;
